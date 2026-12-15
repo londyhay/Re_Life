@@ -26,4 +26,8 @@ class SettingsStore(context: Context) {
     var waitCount: Int
         get() = prefs.getInt("wait_count", 0)
         set(value) = prefs.edit().putInt("wait_count", value).apply()
+
+    var slowLevel: Int
+        get() = prefs.getInt("slow_level_v2", 0)
+        set(value) = prefs.edit().putInt("slow_level_v2", value).apply()
 }

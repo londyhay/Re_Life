@@ -11,6 +11,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
+import android.util.Log.i
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -18,6 +19,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -46,6 +48,7 @@ import androidx.compose.runtime.setValue
 import org.w3c.dom.Text
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.ui.Alignment
 
 class MainActivity : ComponentActivity() {
@@ -63,6 +66,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val context = LocalContext.current
             val settings = remember { SettingsStore(context) }
+            var level by remember { mutableStateOf(settings.slowLevel) }
+            val levelNames = listOf("中", "強")
             val vpnLauncher = rememberLauncherForActivityResult(
                 ActivityResultContracts.StartActivityForResult()
             ) { result ->
@@ -176,6 +181,20 @@ class MainActivity : ComponentActivity() {
                 Button(onClick = {
                     context.stopService(Intent(context, SlowVpnService::class.java))
                 }) { Text("通信制限テスト停止") }
+
+                Text("通信の遅さ: ${levelNames[level]}")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    levelNames.forEachIndexed {i, name ->
+                        if (i == level) {
+                            Button(onClick = {}) { Text(name) }
+                        } else {
+                            OutlinedButton(onClick = {
+                                level = i
+                                settings.slowLevel = i
+                            }) { Text(name) }
+                        }
+                    }
+                }
             }
         }
     }

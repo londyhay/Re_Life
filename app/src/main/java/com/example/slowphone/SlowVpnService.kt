@@ -25,14 +25,19 @@ class SlowVpnService : VpnService() {
             cycleJob = scope.launch {
                 while (isActive) {
                     openTunnel()   // 遮断: 通信が止まる
-                    delay(BLOCK_MS)
+                    delay(blockMs())
                     closeTunnel()   //通過: 通信が流れる
-                    delay(PASS_MS)
+                    delay(passMs())
                 }
             }
         }
         return START_STICKY
     }
+
+    // 強さ: 0 = 中, 1 = 強
+    private fun blockMs(): Long = if (settings.slowLevel == 1) 6000L else 3000L
+
+    private fun passMs(): Long = if (settings.slowLevel == 1) 500L else 1000L
 
     private fun openTunnel() {
         if (tunnel != null) return
@@ -76,10 +81,5 @@ class SlowVpnService : VpnService() {
         scope.cancel()
         closeTunnel()
         super.onDestroy()
-    }
-
-    companion object {
-        private const val BLOCK_MS = 3000L
-        private const val PASS_MS = 1000L
     }
 }
