@@ -4,6 +4,7 @@ import android.Manifest
 import android.R.attr.onClick
 import android.R.attr.text
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.net.VpnService
@@ -49,7 +50,9 @@ import org.w3c.dom.Text
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
 import androidx.compose.ui.Alignment
+import kotlin.jvm.java
 
 class MainActivity : ComponentActivity() {
     private val notificationPermission =
@@ -66,6 +69,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             val context = LocalContext.current
             val settings = remember { SettingsStore(context) }
+            var mode by remember { mutableStateOf(settings.mode) }
+            val modeNames = listOf("一日の上限", "タイマー")
+            var timerMin by remember { mutableStateOf(settings.timerMinutes) }
             var level by remember { mutableStateOf(settings.slowLevel) }
             val levelNames = listOf("中", "強")
             val vpnLauncher = rememberLauncherForActivityResult(
@@ -120,17 +126,6 @@ class MainActivity : ComponentActivity() {
                         }
                     )
                 }
-                Text("制限時間: ${limit}秒")
-                Row {
-                    Button(onClick = {
-                        limit = maxOf(10, limit - 10)
-                        settings.limitSeconds = limit
-                    }) { Text("-10秒") }
-                    Button(onClick = {
-                        limit += 10
-                        settings.limitSeconds = limit
-                    }) { Text("+10秒") }
-                }
                 Button(onClick = { openUsageAccessSettings(context) }) {
                     Text("使用状況へのアクセスを許可する")
                 }
@@ -156,20 +151,6 @@ class MainActivity : ComponentActivity() {
                 }
 
                 Button(onClick = {
-                    context.startActivity(
-                        Intent(
-                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                            Uri.parse("package:${context.packageName}")
-                        )
-                    )
-                }) {
-                    Text("オーバーレイを許可する")
-                }
-
-                Text("今日の使用: ${used}秒")
-                Button(onClick = { used = settings.usedSeconds }) { Text("使用時間を更新") }
-
-                Button(onClick = {
                     val intent = VpnService.prepare(context)
                     if (intent != null) {
                         vpnLauncher.launch(intent)
@@ -193,6 +174,61 @@ class MainActivity : ComponentActivity() {
                                 settings.slowLevel = i
                             }) { Text(name) }
                         }
+                    }
+                }
+
+                Text("モード")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    modeNames.forEachIndexed { i, name ->
+                        if (i == mode) {
+                            Button(onClick = {}) { Text(name) }
+                        } else {
+                            OutlinedButton(onClick = {
+                                mode = i
+                                settings.mode = i
+                            }) { Text(name) }
+                        }
+                    }
+                }
+
+                if (mode == 0) {
+                    Text("制限時間: ${limit}秒")
+                    Row {
+                        Button(onClick = {
+                            limit = maxOf(10, limit - 10)
+                            settings.limitSeconds = limit
+                        }) { Text("-10秒") }
+                        Button(onClick = {
+                            limit += 10
+                            settings.limitSeconds = limit
+                        }) { Text("+10秒") }
+                    }
+
+                    Text("今日の使用: ${used}秒")
+                    Button(onClick = { used = settings.usedSeconds }) { Text("使用時間を更新") }
+
+                    OutlinedButton(onClick = {
+                        settings.usedSeconds = 0
+                        used = 0
+                    }) { Text("使用秒数をリセット(テスト用)") }
+                } else {
+                    Text("タイマー: ${timerMin}分")
+                    Slider(
+                        value = timerMin.toFloat(),
+                        onValueChange = { timerMin = it.toInt() },
+                        onValueChangeFinished = { settings.timerMinutes = timerMin },
+                        valueRange = 1f..180f
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = {
+                            settings.timerEndAt = System.currentTimeMillis() + timerMin * 60_000L
+                            ContextCompat.startForegroundService(
+                                context, Intent(context, MonitorService::class.java)
+                            )
+                        }) { Text("タイマー開始") }
+                        OutlinedButton(onClick = {
+                            settings.timerEndAt = 0L
+                        }) { Text("タイマー中止") }
                     }
                 }
             }

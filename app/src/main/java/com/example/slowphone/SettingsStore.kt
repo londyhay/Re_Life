@@ -23,11 +23,19 @@ class SettingsStore(context: Context) {
         get() = prefs.getInt("used_seconds", 0)
         set(value) = prefs.edit().putInt("used_seconds", value).apply()
 
-    var waitCount: Int
-        get() = prefs.getInt("wait_count", 0)
-        set(value) = prefs.edit().putInt("wait_count", value).apply()
-
     var slowLevel: Int
         get() = prefs.getInt("slow_level_v2", 0)
         set(value) = prefs.edit().putInt("slow_level_v2", value).apply()
+
+    var mode: Int
+        get() = prefs.getInt("mode", 0)
+        set(value) = prefs.edit().putInt("mode", value).apply()
+
+    var timerMinutes: Int
+        get() = prefs.getInt("timer_minutes", 60)
+        set(value) = prefs.edit().putInt("timer_minutes", value).apply()
+
+    var timerEndAt: Long
+        get() = prefs.getLong("timer_end_at", 0L)
+        set(value) = prefs.edit().putLong("timer_end_at", value).apply()
 }
