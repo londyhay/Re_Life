@@ -38,4 +38,8 @@ class SettingsStore(context: Context) {
     var timerEndAt: Long
         get() = prefs.getLong("timer_end_at", 0L)
         set(value) = prefs.edit().putLong("timer_end_at", value).apply()
+
+    var onboardingDone: Boolean
+        get() = prefs.getBoolean("onboarding_done", false)
+        set(value) = prefs.edit().putBoolean("onboarding_done", value).apply()
 }
